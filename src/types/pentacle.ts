@@ -239,6 +239,27 @@ export interface PentacleLastTextProvenance {
   injected_text: string;
 }
 
+/**
+ * The durable event a session preview (`last_text`/`last_kind`) came from.
+ * Older daemons omit it; absent and null mean no known source.
+ */
+export interface PentacleSummarySourceEvent {
+  daemon_seq: number;
+}
+
+/**
+ * A `request_stream_events.chunk` or `.ok` frame. `session_generation` is the
+ * lifecycle generation the events were read from; older daemons omit it.
+ */
+export interface PentacleStreamEventsFrame {
+  type: 'request_stream_events.chunk' | 'request_stream_events.ok';
+  stream_id: string;
+  events: PentacleEvent[];
+  complete: boolean;
+  request_id?: string;
+  session_generation?: string;
+}
+
 export interface PentacleSessionSummary {
   assistant_activity?: AssistantActivitySnapshot;
   agents?: ChildAgent[];
@@ -261,6 +282,7 @@ export interface PentacleSessionSummary {
   last_event_at: string;
   last_text: string;
   last_text_provenance?: PentacleLastTextProvenance | null;
+  summary_source_event?: PentacleSummarySourceEvent | null;
   last_kind: string;
   draft: string;
   pending: boolean;
